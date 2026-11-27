@@ -159,9 +159,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const LevelSelectionScreen(
-                              language: 'ar',
-                              subjectTitle: 'لغتي العربية - الصف الأول',
+                            builder: (_) => const ExamScreen(
+                              grade: '1',
+                              term: 'الفصل الدراسي الأول',
                             ),
                           ),
                         );
@@ -182,9 +182,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const LevelSelectionScreen(
-                              language: 'en',
-                              subjectTitle: 'Connect 1 - English',
+                            builder: (_) => const ExamScreen(
+                              grade: '1',
+                              term: 'الفصل الدراسي الأول',
                             ),
                           ),
                         );
