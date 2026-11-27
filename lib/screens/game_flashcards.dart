@@ -61,6 +61,8 @@ class _GameFlashcardsScreenState extends State<GameFlashcardsScreen> {
   void _markAsMemorized() async {
     await ProgressService.addStars(2);
     await ProgressService.markWordLearned(currentWord.id);
+    if (!mounted) return;
+
     setState(() {
       _memorizedWordIds.add(currentWord.id);
     });
