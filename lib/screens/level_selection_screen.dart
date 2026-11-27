@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import '../data/curriculum_data.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
-import 'game_missing_letters.dart';
+import 'exam_screen.dart';
 import 'game_flashcards.dart';
+import 'game_missing_letters.dart';
 import 'game_spelling_bee.dart';
 
 class LevelSelectionScreen extends StatefulWidget {
   final String language; // 'ar' or 'en'
   final String subjectTitle;
+  final String? grade;
 
   const LevelSelectionScreen({
     super.key,
     required this.language,
     required this.subjectTitle,
+    this.grade,
   });
 
   @override
@@ -21,21 +25,60 @@ class LevelSelectionScreen extends StatefulWidget {
 
 class _LevelSelectionScreenState extends State<LevelSelectionScreen> {
   String? _selectedUnit;
+  late String _selectedGrade;
 
   bool get _isEnglish => widget.language.toLowerCase().startsWith('en');
 
   String _tr({required String ar, required String en}) => _isEnglish ? en : ar;
 
   @override
+  void initState() {
+    super.initState();
+    final availableGrades = CurriculumData.grades;
+    final defaultGrade = availableGrades.contains('الصف الأول الابتدائي')
+        ? 'الصف الأول الابتدائي'
+        : (availableGrades.isNotEmpty
+            ? availableGrades.first
+            : 'الصف الثاني الابتدائي');
+    _selectedGrade = widget.grade ?? defaultGrade;
+    _loadSavedGradeIfNeeded();
+  }
+
+  Future<void> _loadSavedGradeIfNeeded() async {
+    if (widget.grade != null) return;
+    try {
+      final saved = await AuthService().getSavedGrade();
+      if (!mounted || saved == null || saved.isEmpty) return;
+      if (CurriculumData.grades.contains(saved)) {
+        setState(() => _selectedGrade = saved);
+      }
+    } catch (_) {
+      // Keep default grade if AuthService has no saved grade yet
+    }
+  }
+
+  String get _currentTerm {
+    return (_selectedUnit == 'الترم الثاني' || _selectedUnit == 'Term 2')
+        ? 'الترم الثاني'
+        : 'الترم الأول';
+  }
+
+  @override
   Widget build(BuildContext context) {
     final units = CurriculumData.getUnitsForLanguage(widget.language);
-    final allWords = _isEnglish
-        ? CurriculumData.englishGrade1
-        : CurriculumData.arabicGrade1;
+    final allWords = CurriculumData.getWordsByUnit(
+      widget.language,
+      'الترم الأول',
+      grade: _selectedGrade,
+    );
 
     final filteredWords = _selectedUnit == null
         ? allWords
-        : CurriculumData.getWordsByUnit(widget.language, _selectedUnit!);
+        : CurriculumData.getWordsByUnit(
+            widget.language,
+            _selectedUnit!,
+            grade: _selectedGrade,
+          );
 
     return Directionality(
       textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
@@ -49,6 +92,43 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // اختيار الصف الدراسي
+                DropdownButtonFormField<String>(
+                  value: CurriculumData.grades.contains(_selectedGrade)
+                      ? _selectedGrade
+                      : CurriculumData.grades.first,
+                  decoration: InputDecoration(
+                    labelText: _tr(
+                      ar: 'السنة الدراسية',
+                      en: 'Grade Level',
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                  ),
+                  items: CurriculumData.grades
+                      .map(
+                        (grade) => DropdownMenuItem<String>(
+                          value: grade,
+                          child: Text(grade),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) {
+                    if (val == null) return;
+                    setState(() {
+                      _selectedGrade = val;
+                      _selectedUnit = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // اختيار الوحدة أو الترم
                 Text(
                   _tr(
                     ar: 'اختر الوحدة أو العب المنهج كاملاً:',
@@ -91,11 +171,11 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
                 Text(
                   _tr(
-                    ar: 'اختر نمط اللعبة الذكية: 🎮',
-                    en: 'Choose a game mode: 🎮',
+                    ar: 'اختر نمط اللعبة أو الاختبار: 🎮',
+                    en: 'Choose a game mode or exam: 🎮',
                   ),
                   style: const TextStyle(
                     fontSize: 20,
@@ -182,6 +262,30 @@ class _LevelSelectionScreenState extends State<LevelSelectionScreen> {
                                   ar: 'التسميع الذكي',
                                   en: 'Spelling Bee',
                                 ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      _buildGameCard(
+                        title: _tr(
+                          ar: 'الاختبارات والمحافظات',
+                          en: 'Exams & Governorates',
+                        ),
+                        subtitle: _tr(
+                          ar: 'اختبارات شهرية ونصف العام وآخر العام من المحافظات 📝',
+                          en: 'Monthly, midterm & final exams by governorate 📝',
+                        ),
+                        icon: '📝',
+                        color: Colors.deepOrange,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ExamScreen(
+                                grade: _selectedGrade,
+                                term: _currentTerm,
                               ),
                             ),
                           );

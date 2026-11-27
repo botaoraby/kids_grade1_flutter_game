@@ -12,7 +12,18 @@ class AuthService {
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     return decoded.map((k, v) => MapEntry(k.toLowerCase(), v.toString()));
   }
+// داخل AuthService
+static const _keyGrade = 'user_grade';
 
+Future<void> saveGrade(String grade) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_keyGrade, grade);
+}
+
+Future<String?> getSavedGrade() async {
+  final prefs = await SharedPreferences.getInstance();
+  return prefs.getString(_keyGrade);
+}
   Future<String?> registerUser({
     required String username,
     required String password,

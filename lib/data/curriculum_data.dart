@@ -1,7 +1,145 @@
 import '../models/word_item.dart';
 
-// الهيكل: الصف -> الترم (الترم الأول / الترم الثاني) -> المادة -> قائمة الكلمات
+class ExamQuestion {
+  final String id;
+  final String grade;
+  final String term;
+  final String examType; // 'monthly' | 'midterm' | 'final'
+  final String governorate; // مثال: 'القاهرة'، 'الجيزة'، 'الإسكندرية'، 'الدقهلية'
+  final String questionText;
+  final List<String> choices;
+  final int correctIndex;
+  final String explanation;
+
+  const ExamQuestion({
+    required this.id,
+    required this.grade,
+    required this.term,
+    required this.examType,
+    required this.governorate,
+    required this.questionText,
+    required this.choices,
+    required this.correctIndex,
+    required this.explanation,
+  });
+}
+
+// الهيكل: الصف -> الترم -> المادة -> قائمة الكلمات
 final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
+  'الصف الأول الابتدائي': {
+    'الترم الأول': {
+      'English (Connect 1)': const [
+        WordItem(
+          id: 'g1_t1_en_1',
+          word: 'HELLO',
+          plainWord: 'HELLO',
+          translation: 'مرحباً',
+          hint: 'Greeting when you meet someone',
+          emoji: '👋',
+          missingIndex: 1,
+          options: ['E', 'A', 'I', 'O'],
+          category: 'Greetings',
+          language: 'en',
+          unit: 'Term 1',
+        ),
+        WordItem(
+          id: 'g1_t1_en_2',
+          word: 'PENCIL',
+          plainWord: 'PENCIL',
+          translation: 'قلم رصاص',
+          hint: 'Used for writing and drawing',
+          emoji: '✏️',
+          missingIndex: 2,
+          options: ['N', 'M', 'R', 'L'],
+          category: 'School Tools',
+          language: 'en',
+          unit: 'Term 1',
+        ),
+        WordItem(
+          id: 'g1_t1_en_3',
+          word: 'APPLE',
+          plainWord: 'APPLE',
+          translation: 'تفاحة',
+          hint: 'Red or green healthy fruit',
+          emoji: '🍎',
+          missingIndex: 0,
+          options: ['A', 'E', 'O', 'U'],
+          category: 'Food',
+          language: 'en',
+          unit: 'Term 1',
+        ),
+        WordItem(
+          id: 'g1_t1_en_4',
+          word: 'FATHER',
+          plainWord: 'FATHER',
+          translation: 'أب',
+          hint: 'Male parent in the family',
+          emoji: '👨',
+          missingIndex: 2,
+          options: ['T', 'D', 'R', 'S'],
+          category: 'Family',
+          language: 'en',
+          unit: 'Term 1',
+        ),
+      ],
+    },
+    'الترم الثاني': {
+      'English (Connect 1)': const [
+        WordItem(
+          id: 'g1_t2_en_1',
+          word: 'SISTER',
+          plainWord: 'SISTER',
+          translation: 'أخت',
+          hint: 'Female sibling in the family',
+          emoji: '👧',
+          missingIndex: 1,
+          options: ['I', 'E', 'A', 'O'],
+          category: 'Family',
+          language: 'en',
+          unit: 'Term 2',
+        ),
+        WordItem(
+          id: 'g1_t2_en_2',
+          word: 'YELLOW',
+          plainWord: 'YELLOW',
+          translation: 'أصفر',
+          hint: 'Bright color like the sun',
+          emoji: '🟡',
+          missingIndex: 3,
+          options: ['L', 'R', 'N', 'T'],
+          category: 'Colors',
+          language: 'en',
+          unit: 'Term 2',
+        ),
+        WordItem(
+          id: 'g1_t2_en_3',
+          word: 'WATER',
+          plainWord: 'WATER',
+          translation: 'ماء',
+          hint: 'We drink it every day',
+          emoji: '💧',
+          missingIndex: 1,
+          options: ['A', 'E', 'O', 'I'],
+          category: 'Nature',
+          language: 'en',
+          unit: 'Term 2',
+        ),
+        WordItem(
+          id: 'g1_t2_en_4',
+          word: 'RABBIT',
+          plainWord: 'RABBIT',
+          translation: 'أرنب',
+          hint: 'Fast animal with long ears',
+          emoji: '🐇',
+          missingIndex: 2,
+          options: ['B', 'P', 'D', 'T'],
+          category: 'Animals',
+          language: 'en',
+          unit: 'Term 2',
+        ),
+      ],
+    },
+  },
   'الصف الثاني الابتدائي': {
     'الترم الأول': {
       'English (Connect 2)': const [
@@ -31,45 +169,6 @@ final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
           language: 'en',
           unit: 'Term 1',
         ),
-        WordItem(
-          id: 'g2_t1_en_3',
-          word: 'TEACHER',
-          plainWord: 'TEACHER',
-          translation: 'معلم',
-          hint: 'Helps students learn at school',
-          emoji: '👩‍🏫',
-          missingIndex: 1,
-          options: ['E', 'A', 'I', 'O'],
-          category: 'School',
-          language: 'en',
-          unit: 'Term 1',
-        ),
-        WordItem(
-          id: 'g2_t1_en_4',
-          word: 'DOCTOR',
-          plainWord: 'DOCTOR',
-          translation: 'طبيب',
-          hint: 'Helps sick people get better',
-          emoji: '🩺',
-          missingIndex: 3,
-          options: ['T', 'D', 'C', 'R'],
-          category: 'Jobs',
-          language: 'en',
-          unit: 'Term 1',
-        ),
-        WordItem(
-          id: 'g2_t1_en_5',
-          word: 'MORNING',
-          plainWord: 'MORNING',
-          translation: 'صباح',
-          hint: 'Early time of the day when the sun rises',
-          emoji: '🌅',
-          missingIndex: 2,
-          options: ['R', 'N', 'M', 'L'],
-          category: 'Time',
-          language: 'en',
-          unit: 'Term 1',
-        ),
       ],
       'اللغة العربية': const [
         WordItem(
@@ -82,45 +181,6 @@ final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
           missingIndex: 2,
           options: ['ر', 'د', 'ز', 'ل'],
           category: 'المدرسة',
-          language: 'ar',
-          unit: 'الترم الأول',
-        ),
-        WordItem(
-          id: 'g2_t1_ar_2',
-          word: 'صَدِيق',
-          plainWord: 'صديق',
-          translation: 'Friend',
-          hint: 'رفيق اللعب والمذاكرة',
-          emoji: '🤝',
-          missingIndex: 1,
-          options: ['د', 'ذ', 'ر', 'ط'],
-          category: 'الأصدقاء',
-          language: 'ar',
-          unit: 'الترم الأول',
-        ),
-        WordItem(
-          id: 'g2_t1_ar_3',
-          word: 'مُعَلِّم',
-          plainWord: 'معلم',
-          translation: 'Teacher',
-          hint: 'يشرح لنا الدروس باهتمام',
-          emoji: '👨‍🏫',
-          missingIndex: 3,
-          options: ['م', 'ن', 'ل', 'ب'],
-          category: 'المدرسة',
-          language: 'ar',
-          unit: 'الترم الأول',
-        ),
-        WordItem(
-          id: 'g2_t1_ar_4',
-          word: 'شَجَرَة',
-          plainWord: 'شجرة',
-          translation: 'Tree',
-          hint: 'نبات كبير له جذع وأوراق خضراء',
-          emoji: '🌳',
-          missingIndex: 1,
-          options: ['ج', 'ح', 'خ', 'ع'],
-          category: 'الطبيعة',
           language: 'ar',
           unit: 'الترم الأول',
         ),
@@ -141,45 +201,6 @@ final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
           language: 'en',
           unit: 'Term 2',
         ),
-        WordItem(
-          id: 'g2_t2_en_2',
-          word: 'PLAYGROUND',
-          plainWord: 'PLAYGROUND',
-          translation: 'ملعب',
-          hint: 'Outdoor place where kids play',
-          emoji: '🛝',
-          missingIndex: 4,
-          options: ['G', 'J', 'K', 'Q'],
-          category: 'Places',
-          language: 'en',
-          unit: 'Term 2',
-        ),
-        WordItem(
-          id: 'g2_t2_en_3',
-          word: 'HOSPITAL',
-          plainWord: 'HOSPITAL',
-          translation: 'مستشفى',
-          hint: 'Place where doctors care for patients',
-          emoji: '🏥',
-          missingIndex: 2,
-          options: ['S', 'C', 'Z', 'F'],
-          category: 'Places',
-          language: 'en',
-          unit: 'Term 2',
-        ),
-        WordItem(
-          id: 'g2_t2_en_4',
-          word: 'AIRPORT',
-          plainWord: 'AIRPORT',
-          translation: 'مطار',
-          hint: 'Where airplanes land and take off',
-          emoji: '✈️',
-          missingIndex: 3,
-          options: ['P', 'B', 'D', 'T'],
-          category: 'Places',
-          language: 'en',
-          unit: 'Term 2',
-        ),
       ],
       'اللغة العربية': const [
         WordItem(
@@ -192,45 +213,6 @@ final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
           missingIndex: 2,
           options: ['ا', 'و', 'ي', 'ه'],
           category: 'الصحة',
-          language: 'ar',
-          unit: 'الترم الثاني',
-        ),
-        WordItem(
-          id: 'g2_t2_ar_2',
-          word: 'مَكْتَبَة',
-          plainWord: 'مكتبة',
-          translation: 'Library',
-          hint: 'مكان نقرأ ونستعير فيه الكتب',
-          emoji: '📚',
-          missingIndex: 3,
-          options: ['ب', 'ت', 'ث', 'ن'],
-          category: 'القراءة',
-          language: 'ar',
-          unit: 'الترم الثاني',
-        ),
-        WordItem(
-          id: 'g2_t2_ar_3',
-          word: 'حَدِيقَة',
-          plainWord: 'حديقة',
-          translation: 'Garden',
-          hint: 'مكان واسع مليء بالأزهار والأشجار',
-          emoji: '🌷',
-          missingIndex: 2,
-          options: ['ي', 'ا', 'و', 'م'],
-          category: 'الطبيعة',
-          language: 'ar',
-          unit: 'الترم الثاني',
-        ),
-        WordItem(
-          id: 'g2_t2_ar_4',
-          word: 'رِحْلَة',
-          plainWord: 'رحلة',
-          translation: 'Trip',
-          hint: 'انتقال ممتع للتنزه أو التعلم',
-          emoji: '🎒',
-          missingIndex: 1,
-          options: ['ح', 'ج', 'خ', 'ه'],
-          category: 'السفر',
           language: 'ar',
           unit: 'الترم الثاني',
         ),
@@ -281,19 +263,6 @@ final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
         ),
         WordItem(
           id: 'g4_t1_en_4',
-          word: 'CROCODILE',
-          plainWord: 'CROCODILE',
-          translation: 'تمساح',
-          hint: 'Large reptile living near rivers',
-          emoji: '🐊',
-          missingIndex: 4,
-          options: ['O', 'A', 'E', 'U'],
-          category: 'Animals',
-          language: 'en',
-          unit: 'Term 1',
-        ),
-        WordItem(
-          id: 'g4_t1_en_5',
           word: 'ECOSYSTEM',
           plainWord: 'ECOSYSTEM',
           translation: 'نظام بيئي',
@@ -304,60 +273,6 @@ final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
           category: 'Nature',
           language: 'en',
           unit: 'Term 1',
-        ),
-      ],
-      'اللغة العربية': const [
-        WordItem(
-          id: 'g4_t1_ar_1',
-          word: 'مَوْطِنِي',
-          plainWord: 'موطني',
-          translation: 'My homeland',
-          hint: 'الأرض التي أعيش فيها وأحبها',
-          emoji: '🇪🇬',
-          missingIndex: 2,
-          options: ['ط', 'ظ', 'د', 'ت'],
-          category: 'الوطن',
-          language: 'ar',
-          unit: 'الترم الأول',
-        ),
-        WordItem(
-          id: 'g4_t1_ar_2',
-          word: 'الْحَضَارَة',
-          plainWord: 'الحضارة',
-          translation: 'Civilization',
-          hint: 'التقدم والرقي في العلوم والثقافة',
-          emoji: '🏛️',
-          missingIndex: 4,
-          options: ['ا', 'و', 'ي', 'ه'],
-          category: 'التاريخ',
-          language: 'ar',
-          unit: 'الترم الأول',
-        ),
-        WordItem(
-          id: 'g4_t1_ar_3',
-          word: 'التَّعَاوُن',
-          plainWord: 'التعاون',
-          translation: 'Cooperation',
-          hint: 'مساعدة بعضنا البعض لإنجاز العمل',
-          emoji: '🤲',
-          missingIndex: 3,
-          options: ['ع', 'غ', 'ف', 'ق'],
-          category: 'القيم',
-          language: 'ar',
-          unit: 'الترم الأول',
-        ),
-        WordItem(
-          id: 'g4_t1_ar_4',
-          word: 'النَّهْضَة',
-          plainWord: 'النهضة',
-          translation: 'Renaissance',
-          hint: 'التطور والازدهار في المجتمع',
-          emoji: '📈',
-          missingIndex: 3,
-          options: ['ض', 'ص', 'د', 'ط'],
-          category: 'المجتمع',
-          language: 'ar',
-          unit: 'الترم الأول',
         ),
       ],
     },
@@ -416,68 +331,94 @@ final Map<String, Map<String, Map<String, List<WordItem>>>> egyptCurriculum = {
           unit: 'Term 2',
         ),
       ],
-      'اللغة العربية': const [
-        WordItem(
-          id: 'g4_t2_ar_1',
-          word: 'الْمُسْتَقْبَل',
-          plainWord: 'المستقبل',
-          translation: 'The future',
-          hint: 'الزمن القادم الذي نصنعه بالاجتهاد',
-          emoji: '🚀',
-          missingIndex: 5,
-          options: ['ق', 'ف', 'ك', 'غ'],
-          category: 'الطموح',
-          language: 'ar',
-          unit: 'الترم الثاني',
-        ),
-        WordItem(
-          id: 'g4_t2_ar_2',
-          word: 'الْإِخْلَاص',
-          plainWord: 'الإخلاص',
-          translation: 'Sincerity',
-          hint: 'إتقان العمل بصدق وأمانة',
-          emoji: '💎',
-          missingIndex: 4,
-          options: ['ا', 'و', 'ي', 'ه'],
-          category: 'القيم',
-          language: 'ar',
-          unit: 'الترم الثاني',
-        ),
-        WordItem(
-          id: 'g4_t2_ar_3',
-          word: 'الْابْتِكَار',
-          plainWord: 'الابتكار',
-          translation: 'Innovation',
-          hint: 'ابتداع فكرة أو حل جديد ومفيد',
-          emoji: '💡',
-          missingIndex: 4,
-          options: ['ا', 'و', 'ي', 'ه'],
-          category: 'الإبداع',
-          language: 'ar',
-          unit: 'الترم الثاني',
-        ),
-        WordItem(
-          id: 'g4_t2_ar_4',
-          word: 'الْمَسْؤُولِيَّة',
-          plainWord: 'المسؤولية',
-          translation: 'Responsibility',
-          hint: 'الالتزام بأداء الواجب وتحمل نتيجته',
-          emoji: '🛡️',
-          missingIndex: 5,
-          options: ['و', 'ا', 'ي', 'ر'],
-          category: 'القيم',
-          language: 'ar',
-          unit: 'الترم الثاني',
-        ),
-      ],
     },
   },
 };
+
+const List<ExamQuestion> egyptGovernorateExams = [
+  // اختبارات شهرية
+  ExamQuestion(
+    id: 'ex_m_1',
+    grade: 'الصف الأول الابتدائي',
+    term: 'الترم الأول',
+    examType: 'monthly',
+    governorate: 'القاهرة',
+    questionText: 'What is "قلم رصاص" in English?',
+    choices: ['Pencil', 'Apple', 'Father', 'Book'],
+    correctIndex: 0,
+    explanation: 'Pencil تعني قلم رصاص.',
+  ),
+  ExamQuestion(
+    id: 'ex_m_2',
+    grade: 'الصف الرابع الابتدائي',
+    term: 'الترم الأول',
+    examType: 'monthly',
+    governorate: 'الجيزة',
+    questionText: 'Which system helps us breathe air?',
+    choices: ['Digestive', 'Respiratory', 'Tourism', 'Transport'],
+    correctIndex: 1,
+    explanation: 'Respiratory system هو الجهاز التنفسي المسؤول عن التنفس.',
+  ),
+  // اختبارات نصف العام
+  ExamQuestion(
+    id: 'ex_mid_1',
+    grade: 'الصف الأول الابتدائي',
+    term: 'الترم الأول',
+    examType: 'midterm',
+    governorate: 'الإسكندرية',
+    questionText: 'Choose the correct greeting: "_____, how are you?"',
+    choices: ['Hello', 'Water', 'Yellow', 'Rabbit'],
+    correctIndex: 0,
+    explanation: 'Hello تُستخدم للتحية والترحيب.',
+  ),
+  ExamQuestion(
+    id: 'ex_mid_2',
+    grade: 'الصف الرابع الابتدائي',
+    term: 'الترم الأول',
+    examType: 'midterm',
+    governorate: 'الدقهلية',
+    questionText: 'An _____ includes living and non-living things together.',
+    choices: ['ecosystem', 'airport', 'glasses', 'pencil'],
+    correctIndex: 0,
+    explanation: 'Ecosystem تعني نظام بيئي.',
+  ),
+  // اختبارات آخر العام
+  ExamQuestion(
+    id: 'ex_fin_1',
+    grade: 'الصف الأول الابتدائي',
+    term: 'الترم الثاني',
+    examType: 'final',
+    governorate: 'القاهرة',
+    questionText: 'What color is the sun in English?',
+    choices: ['Yellow', 'Water', 'Sister', 'Apple'],
+    correctIndex: 0,
+    explanation: 'Yellow تعني أصفر.',
+  ),
+  ExamQuestion(
+    id: 'ex_fin_2',
+    grade: 'الصف الرابع الابتدائي',
+    term: 'الترم الثاني',
+    examType: 'final',
+    governorate: 'الإسكندرية',
+    questionText: '_____ is farming and growing crops on land.',
+    choices: ['Tourism', 'Agriculture', 'Glasses', 'Morning'],
+    correctIndex: 1,
+    explanation: 'Agriculture تعني الزراعة.',
+  ),
+];
 
 class CurriculumData {
   static List<String> get grades => egyptCurriculum.keys.toList();
 
   static List<String> get terms => const ['الترم الأول', 'الترم الثاني'];
+
+  static List<String> get governorates => const [
+        'الكل',
+        'القاهرة',
+        'الجيزة',
+        'الإسكندرية',
+        'الدقهلية',
+      ];
 
   static List<String> subjectsFor({
     required String grade,
@@ -494,6 +435,21 @@ class CurriculumData {
     return egyptCurriculum[grade]?[term]?[subject] ?? const [];
   }
 
+  static List<ExamQuestion> getExams({
+    required String grade,
+    required String term,
+    required String examType, // 'monthly' | 'midterm' | 'final'
+    String governorate = 'الكل',
+  }) {
+    return egyptGovernorateExams.where((q) {
+      final matchesGrade = q.grade == grade;
+      final matchesTerm = q.term == term;
+      final matchesType = q.examType == examType;
+      final matchesGov = governorate == 'الكل' || q.governorate == governorate;
+      return matchesGrade && matchesTerm && matchesType && matchesGov;
+    }).toList();
+  }
+
   static List<WordItem> get arabicGrade1 => wordsFor(
         grade: 'الصف الثاني الابتدائي',
         term: 'الترم الأول',
@@ -501,9 +457,9 @@ class CurriculumData {
       );
 
   static List<WordItem> get englishGrade1 => wordsFor(
-        grade: 'الصف الثاني الابتدائي',
+        grade: 'الصف الأول الابتدائي',
         term: 'الترم الأول',
-        subject: 'English (Connect 2)',
+        subject: 'English (Connect 1)',
       );
 
   static List<String> getUnitsForLanguage(String lang) {
@@ -515,7 +471,7 @@ class CurriculumData {
   static List<WordItem> getWordsByUnit(
     String language,
     String unit, {
-    String grade = 'الصف الثاني الابتدائي',
+    String grade = 'الصف الأول الابتدائي',
   }) {
     final isEnglish = language.toLowerCase().startsWith('en');
     final normalizedTerm = (unit == 'الترم الثاني' || unit == 'Term 2')
@@ -526,7 +482,9 @@ class CurriculumData {
     final subject = isEnglish
         ? availableSubjects.firstWhere(
             (s) => s.toLowerCase().contains('english'),
-            orElse: () => 'English (Connect 2)',
+            orElse: () => grade == 'الصف الرابع الابتدائي'
+                ? 'English (Connect 4)'
+                : 'English (Connect 1)',
           )
         : availableSubjects.firstWhere(
             (s) => !s.toLowerCase().contains('english'),
