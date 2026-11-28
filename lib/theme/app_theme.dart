@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   static const Color primaryBlue = Color(0xFF3F8CFF);
@@ -10,17 +11,22 @@ class AppTheme {
   static const Color textDark = Color(0xFF2C3E50);
 
   static ThemeData get lightTheme {
-    return ThemeData(
+    final base = ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: creamBg,
-      primaryColor: primaryBlue,
+      brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryBlue,
         primary: primaryBlue,
         secondary: brightYellow,
         surface: Colors.white,
       ),
-      fontFamily: 'Cairo',
+    );
+
+    return base.copyWith(
+      scaffoldBackgroundColor: creamBg,
+      primaryColor: primaryBlue,
+      // Cairo supports Arabic and Latin, so both subjects look consistent.
+      textTheme: GoogleFonts.cairoTextTheme(base.textTheme),
       cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 6,
@@ -29,15 +35,46 @@ class AppTheme {
           borderRadius: BorderRadius.circular(24),
         ),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        iconTheme: IconThemeData(color: textDark),
-        titleTextStyle: TextStyle(
+        iconTheme: const IconThemeData(color: textDark),
+        titleTextStyle: GoogleFonts.cairo(
           color: textDark,
           fontSize: 22,
           fontWeight: FontWeight.bold,
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(64, 56),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          textStyle: GoogleFonts.cairo(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 56),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          textStyle: GoogleFonts.cairo(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
     );

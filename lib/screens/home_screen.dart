@@ -1,197 +1,262 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import '../services/auth_service.dart';
 import '../services/progress_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/mascot.dart';
+import 'auth_screen.dart';
+import 'badges_screen.dart';
+import 'exam_screen.dart';
 import 'level_selection_screen.dart';
+import 'progress_report_screen.dart';
+
+const String kGrade1 = 'الصف الأول الابتدائي';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final String username;
+
+  const HomeScreen({super.key, required this.username});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final AuthService _authService = AuthService();
   int _stars = 0;
+  int _streak = 0;
+  String _avatar = AuthService.defaultAvatar;
 
   @override
   void initState() {
     super.initState();
-    _refreshStars();
+    // Progress is stored per child, so select the user before loading it.
+    ProgressService.setUser(widget.username);
+    _refresh();
   }
 
-  void _refreshStars() async {
-    final count = await ProgressService.getStars();
-    if (mounted) {
-      setState(() {
-        _stars = count;
-      });
+  Future<void> _refresh() async {
+    final stars = await ProgressService.getStars();
+    final streak = await ProgressService.getStreak();
+    final avatar = await _authService.getAvatar(widget.username);
+    if (!mounted) return;
+    setState(() {
+      _stars = stars;
+      _streak = streak;
+      _avatar = avatar;
+    });
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    _refresh();
+  }
+
+  Future<void> _logout() async {
+    await _authService.logout();
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const AuthScreen()),
+    );
+  }
+
+  String get _mascotMessage {
+    if (_streak >= 2) {
+      return 'رائع يا ${widget.username}! تتعلم منذ $_streak أيام متتالية 🔥';
     }
+    return 'مرحباً يا ${widget.username}! هيا نلعب ونتعلم كلمات جديدة 🚀';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-          child: Column(
-            children: [
-              // الشريط العلوي مع رصيد النجوم
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const Text('🌟', style: TextStyle(fontSize: 28)),
-                      const SizedBox(width: 6),
-                      Text(
-                        'عبقري الصف الأول',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryBlue,
-                        ),
-                      ),
-                    ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+              children: [
+                _buildTopBar(),
+                const SizedBox(height: 18),
+                Mascot(message: _mascotMessage),
+                const SizedBox(height: 22),
+                const Text(
+                  'اختر المادة الدراسية: 📖',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textDark,
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.brightYellow,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.brightYellow.withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.star_rounded, color: Colors.orange, size: 24),
-                        const SizedBox(width: 4),
-                        Text(
-                          '$_stars',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textDark,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // بانر الترحيب المرح
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF3F8CFF), Color(0xFF68A4FF)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.primaryBlue.withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
                 ),
-                child: Row(
+                const SizedBox(height: 14),
+                _buildSubjectCard(
+                  title: 'لغتي العربية',
+                  subtitle: 'منهج تواصل - الصف الأول\nكلمات الحروف والمفردات',
+                  flagEmoji: '🇪🇬',
+                  tag: 'منهج مصري',
+                  primaryColor: AppTheme.playfulCoral,
+                  gradient: const [Color(0xFFFF7E95), Color(0xFFFF5277)],
+                  onTap: () => _open(
+                    const LevelSelectionScreen(language: 'ar', grade: kGrade1),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _buildSubjectCard(
+                  title: 'English (Connect 1)',
+                  subtitle: 'Primary 1 Curriculum\nVocabulary & Spelling',
+                  flagEmoji: '🇬🇧',
+                  tag: 'Connect 1',
+                  primaryColor: AppTheme.mintGreen,
+                  gradient: const [Color(0xFF2EC4B6), Color(0xFF20A396)],
+                  onTap: () => _open(
+                    const LevelSelectionScreen(language: 'en', grade: kGrade1),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'مرحباً يا بطل! 🚀',
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            'هيا نحفظ كلمات المنهج المدرسي ونلعب ونتعلم بذكاء!',
-                            style: TextStyle(fontSize: 14, color: Colors.white70),
-                          ),
-                        ],
+                      child: _buildQuickCard(
+                        emoji: '📝',
+                        label: 'الاختبارات',
+                        color: AppTheme.primaryBlue,
+                        onTap: () => _open(
+                          const ExamScreen(grade: kGrade1, term: 'الترم الأول'),
+                        ),
                       ),
                     ),
-                    const Text('🎒', style: TextStyle(fontSize: 60))
-                        .animate(onPlay: (controller) => controller.repeat(reverse: true))
-                        .rotate(begin: -0.05, end: 0.05, duration: 1200.ms),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              const Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'اختر المادة الدراسية: 📖',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.textDark),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // كروت المواد
-              Expanded(
-                child: ListView(
-                  children: [
-                    _buildSubjectCard(
-                      title: 'لغتي العربية',
-                      subtitle: 'منهج تواصل - الفصل الدراسي الأول\nكلمات الحروف والمفردات والأسرة',
-                      flagEmoji: '🇪🇬',
-                      tag: 'منهج مصري معتمد',
-                      primaryColor: AppTheme.playfulCoral,
-                      gradient: const [Color(0xFFFF7E95), Color(0xFFFF5277)],
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ExamScreen(
-                              grade: '1',
-                              term: 'الفصل الدراسي الأول',
-                            ),
-                          ),
-                        );
-                        _refreshStars();
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildQuickCard(
+                        emoji: '🏅',
+                        label: 'جوائزي',
+                        color: AppTheme.purpleFun,
+                        onTap: () => _open(const BadgesScreen()),
+                      ),
                     ),
-
-                    const SizedBox(height: 18),
-
-                    _buildSubjectCard(
-                      title: 'English (Connect 1)',
-                      subtitle: 'Primary 1 Curriculum\nVocabulary, Phonics & Spelling',
-                      flagEmoji: '🇬🇧',
-                      tag: 'Connect 1 Curriculum',
-                      primaryColor: AppTheme.mintGreen,
-                      gradient: const [Color(0xFF2EC4B6), Color(0xFF20A396)],
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ExamScreen(
-                              grade: '1',
-                              term: 'الفصل الدراسي الأول',
-                            ),
-                          ),
-                        );
-                        _refreshStars();
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildQuickCard(
+                        emoji: '👨‍👩‍👧',
+                        label: 'ولي الأمر',
+                        color: Colors.orange,
+                        onTap: () => _open(const ProgressReportScreen()),
+                      ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppTheme.brightYellow.withValues(alpha: 0.4),
+          ),
+          child: Text(_avatar, style: const TextStyle(fontSize: 28)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            widget.username,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primaryBlue,
+            ),
+          ),
+        ),
+        _chip(
+          emoji: '🔥',
+          value: '$_streak',
+          color: Colors.deepOrange.shade100,
+          tooltip: 'أيام متتالية',
+        ),
+        const SizedBox(width: 8),
+        _chip(
+          emoji: '⭐',
+          value: '$_stars',
+          color: AppTheme.brightYellow,
+          tooltip: 'نجومك',
+        ),
+        IconButton(
+          tooltip: 'تسجيل الخروج',
+          icon: const Icon(Icons.logout),
+          onPressed: _logout,
+        ),
+      ],
+    );
+  }
+
+  Widget _chip({
+    required String emoji,
+    required String value,
+    required Color color,
+    required String tooltip,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 18)),
+            const SizedBox(width: 4),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textDark,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickCard({
+    required String emoji,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 4,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Column(
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 36)),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: color,
                 ),
               ),
             ],
@@ -217,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(26),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
             gradient: LinearGradient(
@@ -246,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 alignment: Alignment.center,
                 child: Text(flagEmoji, style: const TextStyle(fontSize: 36)),
               ),
-              const SizedBox(width: 18),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 6),
                     Text(
                       title,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.textDark,
